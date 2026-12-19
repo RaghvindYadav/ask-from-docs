@@ -32,6 +32,7 @@ Learning: hybrid search, re-ranking, query rewriting, evals, tracing, agents.
 - `npm run docs:fetch`: clone Next.js docs for v14 and v15 into `data/` (gitignored)
 - `npm run ingest`: chunk + embed + store
 - `npm run db:stats`: chunk counts per version
+- `npm run search -- "question" [--version v15] [--k 5]`: plain vector search (lesson 2)
 - `npm run eval`: run the eval set (week 2+)
 
 ## Current phase

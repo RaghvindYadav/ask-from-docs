@@ -11,6 +11,7 @@
     "db:stats": "tsx scripts/db-stats.ts",
     "docs:fetch": "bash scripts/fetch-docs.sh",
     "ingest": "npm run start -w @askdocs/ingest",
+    "search": "tsx scripts/search.ts",
     "test": "npm run test -w @askdocs/ingest",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
