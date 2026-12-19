@@ -5,7 +5,7 @@ services:
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: askdocs
     ports:
-      - "5432:5432"
+      - "5433:5432"   # 5433 on your machine, so a locally installed Postgres on 5432 doesn't clash
     volumes:
       - pgdata:/var/lib/postgresql/data
 

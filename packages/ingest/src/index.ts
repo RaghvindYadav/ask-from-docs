@@ -1,4 +1,4 @@
-import 'dotenv/config';
+import './env.ts'; // must stay the first import
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { glob } from 'glob';
