@@ -38,3 +38,27 @@ test('cleans frontmatter and imports, reads title', () => {
   assert.equal(frontmatterTitle(raw), 'Installation');
   assert.equal(cleanMdx(raw).trim(), '# Hello');
 });
+
+test('strips MDX author comments and layout tags but keeps reader text', () => {
+  const raw = [
+    '{/* The content of this doc is shared between the app and pages router. */}',
+    'Middleware allows you to run code before a request is completed.',
+    '{/* a comment',
+    '    over two lines */}',
+    '<PagesOnly>',
+    'Only for the Pages Router.',
+    '</PagesOnly>',
+    '<AppOnly>Inline app text.</AppOnly>',
+    '<Image alt="diagram" srcLight="/a.png" />',
+  ].join('\n');
+  const clean = cleanMdx(raw);
+  assert.doesNotMatch(clean, /\{\/\*|\*\/\}|PagesOnly|AppOnly|<Image/);
+  assert.match(clean, /^Middleware allows you to run code/);
+  assert.match(clean, /Only for the Pages Router\./);
+  assert.match(clean, /Inline app text\./);
+});
+
+test('leaves JSX and comments inside code blocks untouched', () => {
+  const raw = '```tsx\n{/* keep me */}\n<Link href="/a">A</Link>\n```';
+  assert.equal(cleanMdx(raw), raw);
+});

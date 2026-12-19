@@ -57,13 +57,48 @@ function splitLong(heading: string, text: string): Chunk[] {
   return parts;
 }
 
-/** Remove MDX noise that hurts embeddings: frontmatter, imports/exports, JSX-only lines. */
+/**
+ * Remove MDX noise that hurts embeddings, keeping only what a reader sees:
+ * frontmatter, import/export lines, {/* author comments *\/}, and lines that are only a
+ * component tag (<PagesOnly>, </AppOnly>, <Image ... />). Inline <PagesOnly>text</PagesOnly>
+ * keeps its text. Fenced code blocks are left untouched: JSX in a code sample is real content.
+ */
 export function cleanMdx(raw: string): string {
-  return raw
-    .replace(/^---[\s\S]*?---\s*/, '')
-    .split('\n')
-    .filter(l => !/^(import|export)\s/.test(l))
-    .join('\n');
+  const out: string[] = [];
+  let inCode = false;
+  let inComment = false;
+
+  for (const line of raw.replace(/^---[\s\S]*?---\s*/, '').split('\n')) {
+    if (!inComment && line.trim().startsWith('```')) {
+      inCode = !inCode;
+      out.push(line);
+      continue;
+    }
+    if (inCode) {
+      out.push(line);
+      continue;
+    }
+
+    let l = line;
+    if (inComment) {
+      const end = l.indexOf('*/}');
+      if (end < 0) continue; // still inside a multi-line comment
+      l = l.slice(end + 3);
+      inComment = false;
+    }
+    l = l.replace(/\{\/\*[\s\S]*?\*\/\}/g, ''); // one-line comments
+    const open = l.indexOf('{/*');
+    if (open >= 0) {
+      l = l.slice(0, open); // a comment that continues on later lines
+      inComment = true;
+    }
+
+    if (/^(import|export)\s/.test(l)) continue;
+    if (/^\s*<\/?[A-Z][\w.]*(\s[^>]*)?\/?>\s*$/.test(l)) continue; // tag-only line
+    l = l.replace(/<\/?(PagesOnly|AppOnly)>/g, ''); // inline wrappers, keep their text
+    out.push(l);
+  }
+  return out.join('\n').replace(/\n{3,}/g, '\n\n').trim(); // collapse blank lines left behind
 }
 
 export function frontmatterTitle(raw: string): string | undefined {
